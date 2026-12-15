@@ -1,0 +1,28 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Proxy the HTTP-only OVapi through Netlify's HTTPS so browsers don't block it as mixed content.
+[[redirects]]
+  from = "/ovapi/*"
+  to = "http://v0.ovapi.nl/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/ovapi/*"
+  [headers.values]
+    Cache-Control = "no-store"
