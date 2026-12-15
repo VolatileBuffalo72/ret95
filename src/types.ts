@@ -4,7 +4,7 @@ export type Filter = 'ALL' | Mode;
 export interface Stop {
   id: string;
   name: string;
-  code: string; // 8-digit OVapi TimingPointCode
+  code: string; // one or more comma-separated 8-digit OVapi TimingPointCodes (one per platform/direction)
   walk: number; // walking minutes
 }
 

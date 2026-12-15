@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Stop } from './types';
-import { DEFAULT_STOPS, uid } from './storage';
+import { CODES_RE, DEFAULT_STOPS, cleanCodes, uid } from './storage';
 
 interface Props {
   stops: Stop[];
@@ -19,16 +19,18 @@ export default function Settings({ stops, onSave, onClose }: Props) {
     setDraft((d) => d.map((s) => (s.id === id ? { ...s, ...p } : s)));
 
   const add = () => {
-    if (!/^\d{8}$/.test(code)) { setErr('Stop code must be exactly 8 digits.'); return; }
-    if (draft.some((s) => s.code === code)) { setErr('That stop code is already in the list.'); return; }
-    setDraft((d) => [...d, { id: uid(), name: name.trim() || `STOP ${code}`, code, walk: Math.max(0, Number(walk) || 0) }]);
+    const c = cleanCodes(code);
+    if (!CODES_RE.test(c)) { setErr('Each stop code must be exactly 8 digits (separate several with commas).'); return; }
+    if (draft.some((s) => s.code === c)) { setErr('That stop code is already in the list.'); return; }
+    setDraft((d) => [...d, { id: uid(), name: name.trim() || `STOP ${c.split(',')[0]}`, code: c, walk: Math.max(0, Number(walk) || 0) }]);
     setName(''); setCode(''); setWalk('5'); setErr('');
   };
 
   const save = () => {
     if (draft.length === 0) { setErr('Keep at least one stop.'); return; }
-    if (draft.some((s) => !/^\d{8}$/.test(s.code))) { setErr('Every stop code must be 8 digits.'); return; }
-    onSave(draft);
+    const cleaned = draft.map((s) => ({ ...s, code: cleanCodes(s.code) }));
+    if (cleaned.some((s) => !CODES_RE.test(s.code))) { setErr('Every stop code must be 8 digits (separate several with commas).'); return; }
+    onSave(cleaned);
   };
 
   return (
@@ -46,9 +48,9 @@ export default function Settings({ stops, onSave, onClose }: Props) {
                 <label className="f-name">Name
                   <input value={s.name} onChange={(e) => patch(s.id, { name: e.target.value })} />
                 </label>
-                <label className="f-code">Code
-                  <input inputMode="numeric" maxLength={8} value={s.code}
-                    onChange={(e) => patch(s.id, { code: e.target.value.replace(/\D/g, '') })} />
+                <label className="f-code">Code(s)
+                  <input inputMode="numeric" value={s.code}
+                    onChange={(e) => patch(s.id, { code: e.target.value.replace(/[^\d,\s]/g, '') })} />
                 </label>
                 <label className="f-walk">Walk (min)
                   <input type="number" min={0} max={60} value={s.walk}
@@ -64,9 +66,9 @@ export default function Settings({ stops, onSave, onClose }: Props) {
             <label className="f-name">Name
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Home" />
             </label>
-            <label className="f-code">Code (8 digits)
-              <input inputMode="numeric" maxLength={8} value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="32001234" />
+            <label className="f-code">Code(s), 8 digits each
+              <input inputMode="numeric" value={code}
+                onChange={(e) => setCode(e.target.value.replace(/[^\d,\s]/g, ''))} placeholder="31008134,31008137" />
             </label>
             <label className="f-walk">Walk (min)
               <input type="number" min={0} max={60} value={walk} onChange={(e) => setWalk(e.target.value)} />
@@ -74,7 +76,7 @@ export default function Settings({ stops, onSave, onClose }: Props) {
             <button className="btn" onClick={add}>Add</button>
           </fieldset>
 
-          <p className="hint">Not sure of a code? Open <code>/ovapi/tpc/&lt;code&gt;</code> on this site to test it. A valid code returns JSON with a Stop name.</p>
+          <p className="hint">Each platform and direction has its own code, so list both directions separated by commas to see all departures. To test codes, open <code>/ovapi/tpc/&lt;code&gt;,&lt;code&gt;</code> on this site: valid codes return JSON with a Stop name and Passes.</p>
           {err && <p className="err" role="alert">{err}</p>}
         </div>
         <div className="dialog-foot">
