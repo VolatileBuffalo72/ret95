@@ -1,4 +1,4 @@
-const CACHE = 'ret95-v1';
+const CACHE = 'ret95-v2';
 const SHELL = ['/', '/index.html', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (e) => {
@@ -18,7 +18,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   // Live data is never cached.
-  if (url.pathname.startsWith('/ovapi/')) return;
+  if (url.pathname.startsWith('/ovapi/') || url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
 
   // Pages: network first, cached shell when offline.
   if (req.mode === 'navigate') {

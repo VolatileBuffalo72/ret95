@@ -148,3 +148,69 @@ fieldset legend { font-weight: 700; padding: 0 4px; }
   .busy .progress-fill { animation: none; width: 60%; }
 }
 @media (min-width: 560px) { body { padding: 12px 0; } .app { min-height: calc(100dvh - 24px); } }
+
+/* ---------- city switch ---------- */
+.city { display: flex; gap: 0; }
+.city .btn { padding-left: 10px; padding-right: 10px; }
+.titlebar small { font-size: 14px; opacity: 0.8; }
+
+/* ---------- Oulu planner ---------- */
+.plan { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin: 0; }
+.place { position: relative; display: flex; flex-direction: column; gap: 3px; }
+.place > label { font-size: 11px; }
+.place-row { display: flex; gap: 4px; align-items: stretch; position: relative; }
+.place-row input { flex: 1; min-width: 0; }
+.place-busy { font-weight: 400; }
+.gps { min-height: 40px; padding: 4px 10px; font-size: 12px; }
+.place-meta { font-size: 11px; color: #404040; }
+.place-list {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 5; list-style: none; margin: 2px 0 0; padding: 2px;
+  background: #fff; border: 2px solid var(--ink); box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45); max-height: 300px; overflow-y: auto;
+}
+.place-opt { display: flex; gap: 8px; align-items: center; padding: 8px 6px; cursor: pointer; min-height: 44px; }
+.place-opt.on { background: var(--navy); color: #fff; }
+.place-err { padding: 8px 6px; font-weight: 700; }
+.kind {
+  flex: 0 0 auto; min-width: 52px; text-align: center; font-family: var(--pixel); font-size: 7px; padding: 4px 2px;
+  border: 2px outset var(--bevel); background: var(--gray); color: var(--ink);
+}
+.kind-stop, .kind-station { background: #00599C; color: #fff; }
+.opt-text { display: flex; flex-direction: column; min-width: 0; }
+.opt-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.opt-label { font-size: 11px; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.swap-row { display: flex; justify-content: flex-end; margin: -2px 0; }
+.swap-row .btn { min-height: 32px; padding: 2px 10px; font-size: 12px; }
+.when { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 0; padding: 6px 8px 8px; border: 2px groove var(--bevel); }
+.radio { flex-direction: row; align-items: center; gap: 6px; font-size: 13px; min-height: 36px; }
+.radio input { width: 18px; height: 18px; margin: 0; accent-color: var(--navy); }
+input[type='date'], input[type='time'] {
+  background: #fff; border: 2px inset var(--bevel); padding: 6px; min-height: 40px; font-size: 16px;
+}
+.plan-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.plan-actions .primary { flex: 1; }
+
+.trip-head { grid-template-columns: 64px 1fr 80px; }
+.trip { border-bottom: 1px solid #3a2400; }
+.trip-row {
+  display: grid; grid-template-columns: 64px 1fr 80px; gap: 8px; align-items: center; width: 100%;
+  padding: 8px 0; background: none; border: 0; color: inherit; text-align: left; font-family: var(--led);
+}
+.trip-row:focus-visible { outline: 1px dotted var(--amber); outline-offset: -2px; }
+.trip-leave { font-size: 30px; line-height: 1; }
+.trip-lines { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.leg-badge {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 30px; padding: 0 6px;
+  background: #00599C; color: #fff; border: 3px outset rgba(255, 255, 255, 0.55); font-family: var(--pixel); font-size: 11px;
+}
+.leg-badge.walk { background: #404040; font-size: 8px; }
+.live-dot { font-family: var(--pixel); font-size: 8px; color: var(--go); padding-left: 2px; }
+.trip .times { margin-top: 3px; }
+.is-cancel .trip-lines { text-decoration: line-through; opacity: 0.6; }
+.legs { list-style: none; margin: 0 0 8px; padding: 6px 8px; border: 1px dashed #4a2c00; }
+.leg { display: grid; grid-template-columns: 52px 56px 1fr; gap: 6px; align-items: start; padding: 4px 0; font-size: 20px; line-height: 1.05; }
+.leg-time { color: var(--amber); }
+.leg-text { color: #e0a040; }
+.leg-sub { display: block; font-size: 17px; color: #b36b00; }
+.leg-walk .leg-text { color: #b36b00; }
+.later { display: block; margin: 10px auto 0; font-family: var(--ui); }
+.led-note { margin: 0 0 8px; padding: 3px 6px; border: 2px solid var(--amber); font-size: 19px; line-height: 1.1; }
