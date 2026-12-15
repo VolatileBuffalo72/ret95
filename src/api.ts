@@ -33,12 +33,18 @@ export async function fetchDepartures(code: string, outer: AbortSignal): Promise
   const timer = setTimeout(() => { timedOut = true; inner.abort(); }, TIMEOUT_MS);
   try {
     const res = await fetch(`${BASE}/tpc/${code}`, { signal: inner.signal, cache: 'no-store' });
+    // OVapi answers 404 with [] when none of the requested codes exist.
+    if (res.status === 404) throw new Error('UNKNOWN STOP CODE');
     if (!res.ok) throw new Error(`API ERROR ${res.status}`);
     const json = (await res.json()) as Record<string, RawStop>;
-    const entry = json[code] ?? Object.values(json)[0];
-    if (!entry) throw new Error('UNKNOWN STOP CODE');
+    const entries = Object.values(json ?? {});
+    if (entries.length === 0) throw new Error('UNKNOWN STOP CODE');
     const out: Departure[] = [];
-    for (const [id, p] of Object.entries(entry.Passes ?? {})) {
+    const seen = new Set<string>();
+    // A stop can list several codes (one per platform/direction); merge their passes.
+    for (const [id, p] of entries.flatMap((e) => Object.entries(e.Passes ?? {}))) {
+      if (seen.has(id)) continue;
+      seen.add(id);
       if (p.TripStopStatus === 'PASSED') continue;
       const scheduled = parseLocal(p.TargetDepartureTime);
       const expected = parseLocal(p.ExpectedDepartureTime) ?? scheduled;
